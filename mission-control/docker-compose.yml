@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mission_control
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: /home/naku/mission-control/mission-control
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://postgres:password@db:5432/mission_control?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: /home/naku/mission-control/frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_started
