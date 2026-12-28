@@ -1,3 +1,5 @@
+name: mission-control-local
+
 services:
   db:
     image: postgres:16
@@ -14,7 +16,7 @@ services:
 
   backend:
     build:
-      context: /home/naku/mission-control/mission-control
+      context: ./mission-control
       dockerfile: Dockerfile
     ports:
       - "8080:8080"
@@ -26,7 +28,9 @@ services:
 
   frontend:
     build:
-      context: /home/naku/mission-control/frontend
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
     ports:
       - "3000:80"
     depends_on:

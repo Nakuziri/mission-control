@@ -1,13 +1,12 @@
-FROM golang:1.23-alpine AS builder
+FROM golang:1.27-alpine AS builder
 WORKDIR /app
-COPY go.mod ./
-RUN go mod tidy
+COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -o mission-control ./cmd/server/main.go
+RUN go build -o bin/mission-control ./cmd/server/main.go
 
 FROM alpine:latest
-WORKDIR /root/
-COPY --from=builder /app/mission-control .
+WORKDIR /app
+COPY --from=builder /app/bin/mission-control .
 EXPOSE 8080
 ENTRYPOINT ["./mission-control"]

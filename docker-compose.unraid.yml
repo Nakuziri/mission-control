@@ -1,0 +1,44 @@
+name: mission-control-unraid
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mission_control
+    volumes:
+      - mission_control_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mission_control"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./mission-control
+      dockerfile: Dockerfile
+    ports:
+      - "18080:8080"
+    environment:
+      DATABASE_URL: postgres://postgres:password@db:5432/mission_control?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://100.77.65.9:18080
+    ports:
+      - "13000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mission_control_pgdata:

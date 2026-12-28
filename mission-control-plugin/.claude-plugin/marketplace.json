@@ -1,0 +1,10 @@
+{
+  "name": "mission-control-local",
+  "owner": { "name": "Naku" },
+  "plugins": [
+    {
+      "name": "mission-control",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event SessionStart", "timeout": 10 }] }],
+    "PostToolUse": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event PostToolUse", "timeout": 10 }] }],
+    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event SubagentStart", "timeout": 10 }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event SubagentStop", "timeout": 10 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event PreCompact", "timeout": 10 }] }],
+    "TaskCreated": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event TaskCreated", "timeout": 10 }] }],
+    "TaskCompleted": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event TaskCompleted", "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "MISSION_CONTROL_URL=http://100.77.65.9:18080 /root/.local/bin/missionctl hook --event Stop", "timeout": 10 }] }]
+  }
+}
