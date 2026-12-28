@@ -55,3 +55,5 @@ export MISSION_CONTROL_MILESTONES_JSON='[{"id":"auth","name":"Auth system","stat
 `TaskCreated` and `TaskCompleted` then add or complete tickets under the active milestone. Set `MISSION_CONTROL_MILESTONE_ID` when a task belongs to a specific milestone.
 
 The plugin deliberately leaves session completion explicit. A stopped Claude session is marked active with a waiting state; use `missionctl complete` or `missionctl fail` when the run's actual outcome is known.
+
+When Claude explicitly says it needs a person, approval, or manual intervention, the `Stop` hook marks the run `blocked` and records the assistant's message as the blocker. For deterministic control, set `MISSION_CONTROL_HUMAN_BLOCKED=1` for the hook environment or call `missionctl block --run-id "$RUN_ID" --reason "..."` directly.

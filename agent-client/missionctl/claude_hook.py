@@ -9,6 +9,41 @@ from pathlib import Path
 from .client import MissionControlClient
 
 
+HUMAN_BLOCK_MARKERS = (
+    "needs a person",
+    "needs human",
+    "human intervention",
+    "manual intervention",
+    "waiting on you",
+    "waiting for your",
+    "requires your approval",
+    "requires approval",
+    "awaiting approval",
+    "need your approval",
+    "cannot continue until you",
+    "blocked by human",
+)
+
+
+def human_block_reason(payload: dict) -> str | None:
+    """Return a human-block reason when Stop clearly reports one.
+
+    Agents can force deterministic behavior with MISSION_CONTROL_HUMAN_BLOCKED=1;
+    otherwise this only promotes explicit human-waiting language, avoiding a
+    false blocked state for ordinary completed or paused sessions.
+    """
+    explicit = os.getenv("MISSION_CONTROL_HUMAN_BLOCKED", "").lower() in {"1", "true", "yes"}
+    if payload.get("human_blocked") is True or payload.get("mission_control_status") == "blocked":
+        explicit = True
+    message = str(payload.get("last_assistant_message") or payload.get("reason") or "").strip()
+    if explicit:
+        return message or "Blocked; human input is required"
+    lowered = message.lower()
+    if any(marker in lowered for marker in HUMAN_BLOCK_MARKERS):
+        return message
+    return None
+
+
 def _configured_milestones(state: dict) -> list[dict]:
     raw = os.getenv("MISSION_CONTROL_MILESTONES_JSON")
     if raw:
@@ -91,7 +126,11 @@ def handle(event: str, payload: dict) -> None:
             client.update(run_id=parent_run_id if child_agent_id else run_id, status="active", current_task=f"Task completed: {payload.get('task_subject') or 'task'}", milestones=milestones)
             state_file.write_text(json.dumps({**state, "run_id": run_id, "project_dir": project_dir, "milestones": milestones}))
         elif event == "Stop":
-            client.update(run_id=run_id, status="active", current_task="Session stopped; awaiting final status")
+            blocked_reason = human_block_reason(payload)
+            if blocked_reason:
+                client.block(run_id=run_id, reason=blocked_reason, current_task="Blocked; awaiting human input")
+            else:
+                client.update(run_id=run_id, status="active", current_task="Session stopped; awaiting final status")
     except Exception as exc:
         # Telemetry must never block or fail the agent session.
         print(f"missionctl hook: {exc}", file=sys.stderr)

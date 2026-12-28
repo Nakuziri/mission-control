@@ -38,4 +38,7 @@ from missionctl import MissionControlClient
 mc = MissionControlClient(agent_id="hermes-session-01", agent_type="hermes")
 mc.register(run_id="run-123", name="API migration")
 mc.update(run_id="run-123", status="active", progress=35, current_task="Updating routes")
+mc.block(run_id="run-123", reason="Needs a human to approve the staging deploy")
 ```
+
+The Claude `Stop` hook promotes explicit human-waiting language to `blocked`. Set `MISSION_CONTROL_HUMAN_BLOCKED=1` when the agent has a deterministic external signal that human input is required.
