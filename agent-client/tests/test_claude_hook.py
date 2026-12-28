@@ -1,4 +1,6 @@
 import os
+import json
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -16,3 +18,12 @@ class HumanBlockReasonTests(unittest.TestCase):
 
     def test_normal_stop_is_not_blocked(self):
         self.assertIsNone(human_block_reason({"last_assistant_message": "Finished the implementation and tests."}))
+
+    def test_transcript_fallback_is_blocked(self):
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl") as transcript:
+            transcript.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "I am waiting for your approval."}]}}) + "\n")
+            transcript.flush()
+            self.assertEqual(
+                human_block_reason({"transcript_path": transcript.name}),
+                "I am waiting for your approval.",
+            )

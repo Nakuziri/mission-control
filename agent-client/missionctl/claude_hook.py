@@ -36,12 +36,44 @@ def human_block_reason(payload: dict) -> str | None:
     if payload.get("human_blocked") is True or payload.get("mission_control_status") == "blocked":
         explicit = True
     message = str(payload.get("last_assistant_message") or payload.get("reason") or "").strip()
+    if not message:
+        message = _last_assistant_message(payload.get("transcript_path"))
     if explicit:
         return message or "Blocked; human input is required"
     lowered = message.lower()
     if any(marker in lowered for marker in HUMAN_BLOCK_MARKERS):
         return message
     return None
+
+
+def _last_assistant_message(transcript_path: str | None) -> str:
+    """Read the latest assistant text from Claude's JSONL transcript when needed."""
+    if not transcript_path:
+        return ""
+    try:
+        lines = Path(transcript_path).read_text().splitlines()
+    except (OSError, UnicodeError):
+        return ""
+    for line in reversed(lines):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if record.get("type") != "assistant":
+            continue
+        message = record.get("message", {})
+        content = message.get("content", "") if isinstance(message, dict) else ""
+        if isinstance(content, str):
+            return content.strip()
+        if isinstance(content, list):
+            text = " ".join(
+                item.get("text", "")
+                for item in content
+                if isinstance(item, dict) and item.get("type") == "text"
+            )
+            if text.strip():
+                return text.strip()
+    return ""
 
 
 def _configured_milestones(state: dict) -> list[dict]:
